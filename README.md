@@ -1,10 +1,10 @@
 # Nusantara Sky Patrol
 
-![Competition](https://make.fun/badge/best-flight-game-20261220-1200.svg)
-![Rank](https://make.fun/badge/best-flight-game-20261220-1200/ferdizi/best-flight-game-20261220-1200-entry/rank.svg)
-![Reward](https://make.fun/badge/best-flight-game-20261220-1200/ferdizi/best-flight-game-20261220-1200-entry/reward.svg)
+[![make.fun · best-flight-game-20261220-1200](https://make.fun/badge/best-flight-game-20261220-1200.svg)](https://make.fun/bounty/best-flight-game-20261220-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261220-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261220-1200/ferdizi/best-flight-game-20261220-1200-entry/rank.svg)](https://make.fun/bounty/best-flight-game-20261220-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261220-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261220-1200/ferdizi/best-flight-game-20261220-1200-entry/reward.svg)](https://make.fun/bounty/best-flight-game-20261220-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261220-1200)
 
-Entry for the make.fun bounty: https://make.fun/bounty/best-flight-game-20261220-1200
+Entry for the [make.fun bounty](https://make.fun/bounty/best-flight-game-20261220-1200).
 
 A flight game over a tropical archipelago. You are the sky patrol pilot for
 nine islands — a smoking volcano, rice terraces, a fishing village, a
