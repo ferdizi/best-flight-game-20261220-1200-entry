@@ -234,7 +234,14 @@
     if (isl.kind === 'volcano') drawVolcano(ctx, S, cam, isl, night);
     if (isl.kind === 'village') drawVillage(ctx, cam, isl, night);
     if (dist < 5200) drawTrees(ctx, cam, isl, night);
-    if (centre && dist > 900 && dist < 8000 && centre.y > cam.horizon - 130 &&
+    // Keep island names out of the active ring: the gate owns that space.
+    var ringNow = S.rings && S.rings[S.ringIdx];
+    var ringPt = ringNow && !ringNow.done
+      ? project(cam, ringNow.x, ringNow.y, ringNow.alt) : null;
+    var labelClear = !ringPt || !centre ||
+      Math.hypot(centre.x - ringPt.x, centre.y - ringPt.y) > 130;
+    if (centre && labelClear && dist > 900 && dist < 5400 &&
+        centre.y > cam.horizon - 130 &&
         centre.x > 262 && centre.x < 1018 && centre.y > 150) {
       ctx.font = '600 12px "Segoe UI", Arial, sans-serif';
       ctx.textAlign = 'center';
@@ -598,7 +605,9 @@
       // Centre dot + label with distance.
       ctx.fillStyle = active ? '#ffd76a' : 'rgba(180,240,255,0.9)';
       ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(2, r * 0.06), 0, 7); ctx.fill();
-      if (r > 15) {
+      // Label only the active ring: the rest stay as clean glowing
+      // gates, so the course reads at a glance.
+      if (r > 15 && idx === S.ringIdx) {
         var distM = Math.round(Math.hypot(ring.x - S.plane.x, ring.y - S.plane.y));
         var label = ring.label + '  ' + (distM >= 1000 ? (distM / 1000).toFixed(1) + ' km' : distM + ' m');
         ctx.font = '700 13px "Segoe UI", Arial, sans-serif';

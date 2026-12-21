@@ -174,10 +174,15 @@
       ['Objective', S.allRingsDone ? 'Land on RWY 36' : 'Ring ' + (S.ringIdx + 1) + ' of ' + S.rings.length],
       ['Sortie time', Math.floor(S.sortieTime / 60) + ':' + String(Math.floor(S.sortieTime % 60)).padStart(2, '0')],
       ['Wing / Engine', 'Lv ' + S.upgrades.wing + ' / Lv ' + S.upgrades.engine],
-      ['Livery', NSP.PAINTS[S.upgrades.paint % NSP.PAINTS.length].name]
+      ['Livery', NSP.PAINTS[S.upgrades.paint % NSP.PAINTS.length].name],
+      ['Traffic', (function () {
+        var near = NSP.trafficSummary(S);
+        return near.name.toLowerCase() + ' ' + (near.dist / 1000).toFixed(1) + ' km';
+      })()],
+      ['Wingman', 'Sky Patrol 2 · form']
     ];
     rows.forEach(function (row, i) {
-      var ry = y + 60 + i * 25;
+      var ry = y + 54 + i * 19;
       text(ctx, row[0], x + 14, ry, '600 12px "Segoe UI", Arial, sans-serif', DIM);
       text(ctx, row[1], x + w - 14, ry, '700 12px "Segoe UI", Arial, sans-serif', INK, 'right');
     });
@@ -224,6 +229,14 @@
       ctx.lineWidth = i === S.ringIdx ? 2.4 : 1.5;
       ctx.beginPath(); ctx.arc(mx(ring.x), my(ring.y), i === S.ringIdx ? 5 : 3.6, 0, 7); ctx.stroke();
     });
+    // Traffic and wingman blips, so the map shows a living sky.
+    NSP.trafficAt(S).forEach(function (o) {
+      ctx.fillStyle = o.kind === 'heli' ? '#ff8a5e' : '#7fe3ff';
+      ctx.beginPath(); ctx.arc(mx(o.x), my(o.y), 2.6, 0, 7); ctx.fill();
+    });
+    var wing = NSP.wingmanAt(S);
+    ctx.fillStyle = AMBER;
+    ctx.beginPath(); ctx.arc(mx(wing.x), my(wing.y), 2.8, 0, 7); ctx.fill();
     // Aircraft arrow.
     ctx.save();
     ctx.translate(x + w / 2, y + h / 2);
@@ -445,13 +458,16 @@
       text(ctx, fc.wind, rx + 44, fy, '700 11.5px "Consolas", monospace', INK);
       text(ctx, fc.note, rx + 128, fy, '500 12px "Segoe UI", Arial, sans-serif', DIM);
     });
-    text(ctx, 'PILOT LOGBOOK', rx, c.y + 386, '800 12.5px "Segoe UI", Arial, sans-serif', AMBER);
+    text(ctx, 'AIRSPACE', rx, c.y + 358, '800 12.5px "Segoe UI", Arial, sans-serif', CYAN);
+    text(ctx, 'Sky Patrol 2 on your wing · cargo twin, seaplane, rescue heli',
+         rx, c.y + 375, '500 12px "Segoe UI", Arial, sans-serif', DIM);
+    text(ctx, 'PILOT LOGBOOK', rx, c.y + 404, '800 12.5px "Segoe UI", Arial, sans-serif', AMBER);
     if (!S.logbook.length) {
       text(ctx, 'No sorties logged yet. The sky is waiting.', rx, c.y + 410,
            '500 12.5px "Segoe UI", Arial, sans-serif', DIM);
     }
     S.logbook.slice(0, 3).forEach(function (line, i) {
-      text(ctx, '•  ' + line, rx, c.y + 410 + i * 21,
+      text(ctx, '•  ' + line, rx, c.y + 420 + i * 21,
            '500 12px "Segoe UI", Arial, sans-serif', i === 0 ? INK : DIM);
     });
     var earned = NSP.medalsEarned(S);
@@ -505,6 +521,7 @@
       ['Touchdown', d.landing.vs + ' fpm · ' + d.landing.centre + ' m off centre'],
       ['Sortie time', Math.floor(S.sortieTime / 60) + ':' + String(Math.floor(S.sortieTime % 60)).padStart(2, '0')],
       ['Hull remaining', Math.round(S.plane.hull) + '%'],
+      ['Traffic near misses', (S.trafficBonus || 0) + '  (+' + (S.trafficBonus || 0) * 40 + ')'],
       ['Coins earned', '+' + d.coins],
       ['Total score', String(S.score)]
     ];

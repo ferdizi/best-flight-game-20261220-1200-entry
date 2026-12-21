@@ -54,6 +54,12 @@ local address it prints). No build step, no network, no libraries.
   ALT/SPD/HDG/V/S readouts, fuel and hull bars, throttle/gear/flaps
   indicators and a target callout with leader line. Cockpit adds a
   landing checklist, radio stack and breaker row.
+- Living airspace: Sky Patrol 2 flies formation off your right wing,
+  a cargo twin crosses the strait, a seaplane circuits the fishing
+  village and a rescue helicopter holds over the reef with a searchlight
+  at dusk. Traffic shows on the minimap and systems panel, proximity
+  warnings flash under the banner, clean near misses earn +40, and
+  supply crates drift down under striped parachutes by the east beach.
 - Synthesized WebAudio: twin-engine drone, airspeed wind, ring chimes,
   stall warble, radio blips and landing thuds. Career saves to localStorage.
 - Deterministic screenshot scenes via `?shot=cover|hangar|cockpit|debrief&seed=1`,
@@ -64,6 +70,7 @@ local address it prints). No build step, no network, no libraries.
 - `game/index.html`, `game/style.css` — page shell
 - `game/js/world-terrain.js` — world data, projection, terrain rendering
 - `game/js/aircraft-render.js` — chase aircraft and cockpit
+- `game/js/traffic-events.js` — wingman, traffic, rescue heli, supply drops
 - `game/js/hud-instruments.js` — HUD, panels, minimap, hangar/debrief
 - `game/js/missions-career.js` — sorties, ranks, upgrades, grading
 - `game/js/flight-physics.js` — flight model and ring/landing logic

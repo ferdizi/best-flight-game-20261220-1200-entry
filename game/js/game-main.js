@@ -188,8 +188,8 @@
       S.flashUntil = S.t + 99;
       S.radio = [
         'Tower: Sky Patrol 1, ring one is lit ahead.',
-        'Tower: wind 090 at 6, runway 36 in use.',
-        'Ops: volcano smoke drifting east today.'
+        'Sky Patrol 2: on your right wing, lead.',
+        'Ops: cargo twin crossing the strait.'
       ];
     } else if (shot === 'hangar') {
       setupSortie(3, true); // rescue beacon is next on the board
@@ -222,7 +222,7 @@
     } else if (shot === 'cockpit') {
       setupSortie(5, true); // night landing, final approach
       S.mode = 'fly'; S.cam = 'cockpit';
-      S.plane = NSP.newPlane({ x: -24, y: -2080, alt: 272, hdg: 1, spd: 96 });
+      S.plane = NSP.newPlane({ x: -24, y: -2620, alt: 330, hdg: 1, spd: 96 });
       S.plane.bank = -4; S.plane.pitch = -3; S.plane.throttle = 0.46; S.plane.vs = -520;
       S.plane.gear = 1; S.plane.gearTarget = 1; S.plane.flaps = 2;
       S.plane.fuel = 47; S.plane.hull = 93;
@@ -247,6 +247,7 @@
       S.allRingsDone = true;
       S.sortieTime = 312;
       S.landing = { score: 91, vs: -186, centre: 2.4, label: 'Greased it' };
+      S.trafficBonus = 1;
       S.debrief = { grade: 'S', total: 93, coins: 688, ringsDone: 5, ringsTotal: 5, landing: S.landing };
       S.radio = [
         'Tower: beautiful arrival, Sky Patrol 1.',
@@ -270,6 +271,7 @@
       if (S.mode === 'fly') {
         S.sortieTime += dt;
         NSP.stepFlight(S, S.input, dt);
+        NSP.stepTraffic(S, dt);
         if (S.landed && S.allRingsDone) finishSortie();
         else if (S.plane.hull <= 0) {
           S.landing = S.landing || { score: 0, vs: 0, centre: 0, label: 'Aircraft written off' };
@@ -280,6 +282,7 @@
     }
 
     NSP.drawWorld(ctx, S);
+    NSP.drawTraffic(ctx, S);
     if (S.cam === 'cockpit' && S.mode !== 'hangar') NSP.drawCockpit(ctx, S);
     else NSP.drawChasePlane(ctx, S);
     NSP.drawHUD(ctx, S);
