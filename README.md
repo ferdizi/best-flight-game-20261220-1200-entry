@@ -44,13 +44,20 @@ local address it prints). No build step, no network, no libraries.
 - Eight sorties with different skies (dawn, day, dusk, night, storm),
   objectives and rewards; career ladder from Cadet to Sky Marshal; coins,
   hangar upgrades, daily patrol bonus, pilot logbook and S/A/B/C debriefs.
-- Full HUD: compass tape with target bug, mission checklist, systems and
-  tower-radio panel, minimap, big ALT/SPD/HDG/V/S readouts, fuel and hull
-  bars, throttle/gear/flaps indicators and a target callout with leader line.
+- Mission board hangar: all eight sorties with sky, wind and reward, the
+  next sortie brief, a three-slot weather-desk forecast, logbook, patrol
+  medals and upgrade cards on one screen.
+- Eight patrol medals (First Patrol to Sky Marshal) tracked live on the
+  mission panel, hangar wall and debrief, plus a career progress bar.
+- Full HUD: compass tape with target bug, mission checklist with medal
+  wall, systems, tower-radio and weather-desk panel, minimap, big
+  ALT/SPD/HDG/V/S readouts, fuel and hull bars, throttle/gear/flaps
+  indicators and a target callout with leader line. Cockpit adds a
+  landing checklist, radio stack and breaker row.
 - Synthesized WebAudio: twin-engine drone, airspeed wind, ring chimes,
   stall warble, radio blips and landing thuds. Career saves to localStorage.
-- Deterministic screenshot scenes via `?shot=cover|rings|cockpit|debrief&seed=1`,
-  rendered by the real game code.
+- Deterministic screenshot scenes via `?shot=cover|hangar|cockpit|debrief&seed=1`,
+  rendered by the real game code at 1280x800.
 
 ## Layout
 

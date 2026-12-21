@@ -143,6 +143,55 @@
     };
   };
 
+  /* Patrol medals: long-term goals pinned to the mission board, the
+     hangar wall and the debrief. Each medal reads the live career
+     state, so earning one is a real event, not decoration. */
+  var MEDALS = [
+    { id: 'first-patrol', name: 'First Patrol', desc: 'Finish any sortie',
+      earned: function (S) { return S.doneCount >= 1; } },
+    { id: 'ring-master', name: 'Ring Master', desc: 'Clear 3 sorties clean',
+      earned: function (S) { return S.doneCount >= 3; } },
+    { id: 'storm-rider', name: 'Storm Rider', desc: 'Beat the Storm Slalom',
+      earned: function (S) { return S.doneSorties.indexOf('storm-slalom') >= 0; } },
+    { id: 'night-owl', name: 'Night Owl', desc: 'Land the Night Landing',
+      earned: function (S) { return S.doneSorties.indexOf('night-landing') >= 0; } },
+    { id: 'volcano-watch', name: 'Volcano Watch', desc: 'Survey Gunung Api',
+      earned: function (S) { return S.doneSorties.indexOf('volcano-survey') >= 0; } },
+    { id: 'sky-marshal', name: 'Sky Marshal', desc: 'Fly all 8 sorties',
+      earned: function (S) { return S.doneCount >= 8; } },
+    { id: 'coin-hoard', name: 'Coin Hoard', desc: 'Hold 1,000 coins at once',
+      earned: function (S) { return S.coins >= 1000; } },
+    { id: 'ace-score', name: 'Ace Score', desc: 'Reach 4,000 total score',
+      earned: function (S) { return S.score >= 4000; } }
+  ];
+  NSP.MEDALS = MEDALS;
+  NSP.medalsEarned = function (S) {
+    return MEDALS.filter(function (m) { return m.earned(S); });
+  };
+
+  /* Weather desk: a three-slot forecast for the sortie on the board.
+     Wind veers and freshens through the day; the storm sortie gets a
+     squall warning instead of a fair-weather outlook. */
+  NSP.forecastFor = function (sortie) {
+    var slots = ['NOW', '+1H', '+2H'];
+    var outlook = {
+      day: ['Sea breeze', 'Cumulus up', 'Thermals'],
+      dawn: ['Strait mist', 'Mist lifting', 'Light east'],
+      dusk: ['Golden calm', 'Haze rising', 'Dusk 18:12'],
+      night: ['Clear moon', 'Dew forming', 'Late fog'],
+      storm: ['Squall near', 'Gusts 24kt', 'Rain easing']
+    }[sortie.sky] || ['Fair', 'Fair', 'Fair'];
+    return slots.map(function (slot, i) {
+      var dir = (sortie.windDir + i * 20) % 360;
+      var kt = Math.max(2, sortie.windKt + (i === 1 ? 3 : i === 2 ? -1 : 0));
+      return {
+        slot: slot,
+        wind: String(dir).padStart(3, '0') + '°/' + kt + 'kt',
+        note: outlook[i]
+      };
+    });
+  };
+
   NSP.DAILY_BONUS = 120;
   NSP.dailyBonusAvailable = function (save) {
     var today = new Date().toDateString();

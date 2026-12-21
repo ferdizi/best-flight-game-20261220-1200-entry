@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var NSP = window.NSP;
-  var W = 1280, H = 720;
+  var W = 1280, H = 800;
   var INK = '#eaf6ff', DIM = 'rgba(190,218,238,0.78)', AMBER = '#ffc93c', CYAN = '#7fe3ff';
 
   function panel(ctx, x, y, w, h, alpha) {
@@ -103,14 +103,14 @@
 
   /* ---------------- side panels ---------------- */
   function drawMissions(ctx, S) {
-    var x = 12, y = 104, w = 216, h = 356;
+    var x = 12, y = 104, w = 216, h = 508;
     panel(ctx, x, y, w, h);
     text(ctx, 'MISSIONS', x + 14, y + 26, '800 14px "Segoe UI", Arial, sans-serif', AMBER);
     text(ctx, S.doneCount + ' / 8 FLOWN', x + w - 14, y + 26, '700 11px "Consolas", monospace', DIM, 'right');
     ctx.fillStyle = 'rgba(127,227,255,0.3)';
     ctx.fillRect(x + 14, y + 36, w - 28, 1.5);
     NSP.SORTIES.forEach(function (sortie, i) {
-      var ry = y + 62 + i * 34;
+      var ry = y + 58 + i * 30;
       var done = S.doneSorties.indexOf(sortie.id) >= 0;
       var active = i === S.sortieIdx;
       if (active) {
@@ -133,13 +133,36 @@
            done ? 'rgba(190,230,205,0.85)' : active ? '#fff3d0' : INK);
       text(ctx, sortie.reward + 'c', x + w - 14, ry, '600 11px "Consolas", monospace', DIM, 'right');
     });
+    // Career progress toward the full eight-sortie tour.
+    var progY = y + 294;
+    ctx.fillStyle = 'rgba(127,227,255,0.3)';
+    ctx.fillRect(x + 14, progY - 18, w - 28, 1.5);
+    text(ctx, 'CAREER', x + 14, progY, '800 11.5px "Segoe UI", Arial, sans-serif', CYAN);
+    text(ctx, Math.round(S.doneCount / 8 * 100) + '%', x + w - 14, progY,
+         '800 12px "Consolas", monospace', '#ffe9a8', 'right');
+    bar(ctx, x + 14, progY + 9, w - 28, 10, S.doneCount / 8, AMBER);
+    // Medal wall: earned medals lit, the rest greyed with their goal.
+    text(ctx, 'PATROL MEDALS  ' + NSP.medalsEarned(S).length + ' / ' + NSP.MEDALS.length,
+         x + 14, progY + 42, '800 11.5px "Segoe UI", Arial, sans-serif', AMBER);
+    NSP.MEDALS.forEach(function (medal, i) {
+      var my = progY + 58 + i * 17;
+      var got = medal.earned(S);
+      ctx.fillStyle = got ? AMBER : 'rgba(190,218,238,0.25)';
+      ctx.beginPath(); ctx.arc(x + 21, my - 4, 6, 0, 7); ctx.fill();
+      ctx.fillStyle = got ? '#8a5a00' : 'rgba(10,36,54,0.7)';
+      ctx.font = '800 8px Arial, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(got ? '★' : '?', x + 21, my - 1);
+      text(ctx, medal.name, x + 34, my,
+           (got ? '800' : '600') + ' 11.5px "Segoe UI", Arial, sans-serif',
+           got ? '#ffe9a8' : 'rgba(190,218,238,0.55)');
+    });
     var next = NSP.nextRank(S.doneCount);
     text(ctx, next ? 'Next rank: ' + next.title + ' (' + next.need + ' sorties)' : 'Highest rank held',
          x + 14, y + h - 14, '600 11.5px "Segoe UI", Arial, sans-serif', CYAN);
   }
 
   function drawSystems(ctx, S) {
-    var x = W - 228, y = 104, w = 216, h = 356;
+    var x = W - 228, y = 104, w = 216, h = 508;
     panel(ctx, x, y, w, h);
     text(ctx, 'SYSTEMS · FIELD NOTES', x + 14, y + 26, '800 12.5px "Segoe UI", Arial, sans-serif', AMBER);
     ctx.fillStyle = 'rgba(127,227,255,0.3)';
@@ -163,14 +186,24 @@
       text(ctx, line, x + 14, y + 231 + i * 18, '500 11px "Segoe UI", Arial, sans-serif',
            i === 0 ? '#dff3ff' : 'rgba(190,218,238,0.62)');
     });
-    drawMinimap(ctx, S, x + 14, y + h - 66, w - 28, 54);
+    // Weather desk forecast for the sortie on the board.
+    ctx.fillStyle = 'rgba(127,227,255,0.3)';
+    ctx.fillRect(x + 14, y + 282, w - 28, 1.5);
+    text(ctx, 'WEATHER DESK', x + 14, y + 302, '800 11.5px "Segoe UI", Arial, sans-serif', AMBER);
+    NSP.forecastFor(S.sortie).forEach(function (fc, i) {
+      var fy = y + 324 + i * 21;
+      text(ctx, fc.slot, x + 14, fy, '800 11px "Consolas", monospace', CYAN);
+      text(ctx, fc.wind, x + 52, fy, '700 11px "Consolas", monospace', INK);
+      text(ctx, fc.note, x + w - 14, fy, '500 10.5px "Segoe UI", Arial, sans-serif', DIM, 'right');
+    });
+    drawMinimap(ctx, S, x + 14, y + h - 104, w - 28, 90);
   }
 
   function drawMinimap(ctx, S, x, y, w, h) {
     ctx.fillStyle = 'rgba(10,52,76,0.9)';
     ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill();
     ctx.strokeStyle = 'rgba(127,227,255,0.45)'; ctx.lineWidth = 1.2; ctx.stroke();
-    var range = 8200;
+    var range = 6200;
     function mx(wx) { return x + w / 2 + ((wx - S.plane.x) / range) * w; }
     function my(wy) { return y + h / 2 - ((wy - S.plane.y) / range) * h * 1.25; }
     ctx.save();
@@ -208,7 +241,7 @@
   /* ---------------- bottom instruments ---------------- */
   function drawInstruments(ctx, S) {
     var p = S.plane;
-    var x = 12, y = 552, w = 304, h = 156;
+    var x = 12, y = 628, w = 304, h = 156;
     panel(ctx, x, y, w, h);
     var cells = [
       ['ALT', String(Math.round(p.alt * 3.281)), 'FT'],
@@ -233,7 +266,7 @@
 
   function drawConfig(ctx, S) {
     var p = S.plane;
-    var x = W - 316, y = 552, w = 304, h = 156;
+    var x = W - 316, y = 628, w = 304, h = 156;
     panel(ctx, x, y, w, h);
     text(ctx, 'THROTTLE', x + 16, y + 26, '800 11px "Segoe UI", Arial, sans-serif', CYAN);
     bar(ctx, x + 16, y + 34, 190, 15, p.throttle, AMBER);
@@ -335,48 +368,121 @@
     return { x: x, y: y, w: w, h: h };
   }
 
+  function wrapLines(ctx, str, maxWidth, font) {
+    ctx.font = font;
+    var words = str.split(' '), lines = [], line = '';
+    words.forEach(function (word) {
+      var trial = line ? line + ' ' + word : word;
+      if (ctx.measureText(trial).width > maxWidth && line) { lines.push(line); line = word; }
+      else line = trial;
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+
   NSP.drawHangar = function (ctx, S) {
-    var c = overlayCard(ctx, 780, 520);
-    text(ctx, 'NUSANTARA SKY PATROL', W / 2, c.y + 52, '800 34px "Segoe UI", Arial, sans-serif', INK, 'center');
+    var c = overlayCard(ctx, 1040, 648);
+    text(ctx, 'NUSANTARA SKY PATROL', W / 2, c.y + 50, '800 36px "Segoe UI", Arial, sans-serif', INK, 'center');
     text(ctx, 'Patrol the archipelago. Thread the rings. Grease the landing.',
-         W / 2, c.y + 82, '500 15px "Segoe UI", Arial, sans-serif', DIM, 'center');
+         W / 2, c.y + 80, '500 15px "Segoe UI", Arial, sans-serif', DIM, 'center');
     var next = NSP.SORTIES[S.sortieIdx];
-    text(ctx, 'NEXT SORTIE — ' + next.name.toUpperCase(), c.x + 44, c.y + 128,
+
+    /* Left: the full mission board. */
+    var lx = c.x + 40, lw = 452;
+    text(ctx, 'MISSION BOARD', lx, c.y + 122, '800 15px "Segoe UI", Arial, sans-serif', AMBER);
+    text(ctx, S.doneCount + ' / 8 FLOWN', lx + lw, c.y + 122,
+         '700 12px "Consolas", monospace', DIM, 'right');
+    NSP.SORTIES.forEach(function (sortie, i) {
+      var ry = c.y + 142 + i * 40;
+      var done = S.doneSorties.indexOf(sortie.id) >= 0;
+      var isNext = i === S.sortieIdx;
+      ctx.fillStyle = isNext ? 'rgba(255,201,60,0.16)' : 'rgba(255,255,255,0.05)';
+      ctx.beginPath(); ctx.roundRect(lx, ry, lw, 34, 9); ctx.fill();
+      if (isNext) {
+        ctx.strokeStyle = 'rgba(255,201,60,0.65)'; ctx.lineWidth = 1.4; ctx.stroke();
+      }
+      ctx.strokeStyle = done ? '#2ee66b' : 'rgba(190,218,238,0.6)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.roundRect(lx + 12, ry + 9, 16, 16, 4); ctx.stroke();
+      if (done) {
+        ctx.strokeStyle = '#2ee66b'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(lx + 15, ry + 17); ctx.lineTo(lx + 19.5, ry + 21.5); ctx.lineTo(lx + 26, ry + 11);
+        ctx.stroke();
+      }
+      text(ctx, sortie.name, lx + 40, ry + 22,
+           (isNext ? '800' : '600') + ' 14.5px "Segoe UI", Arial, sans-serif',
+           done ? 'rgba(190,230,205,0.85)' : isNext ? '#fff3d0' : INK);
+      text(ctx, sortie.sky + ' · wind ' + sortie.windKt + 'kt', lx + 238, ry + 22,
+           '500 12px "Segoe UI", Arial, sans-serif', DIM);
+      text(ctx, sortie.reward + 'c', lx + lw - 14, ry + 22,
+           '700 12.5px "Consolas", monospace', '#ffe9a8', 'right');
+      if (isNext) text(ctx, 'NEXT', lx + lw - 62, ry + 22,
+                       '800 10.5px Arial, sans-serif', AMBER, 'right');
+    });
+
+    /* Right: next sortie brief, weather desk, logbook, medals. */
+    var rx = c.x + 528, rw = c.w - 528 - 40;
+    text(ctx, 'NEXT SORTIE — ' + next.name.toUpperCase(), rx, c.y + 122,
          '800 15px "Segoe UI", Arial, sans-serif', AMBER);
-    text(ctx, next.brief, c.x + 44, c.y + 154, '500 14px "Segoe UI", Arial, sans-serif', INK);
-    text(ctx, 'Objective: ' + next.objective + '   ·   Reward ' + next.reward + ' coins',
-         c.x + 44, c.y + 180, '600 13.5px "Segoe UI", Arial, sans-serif', CYAN);
+    wrapLines(ctx, next.brief, rw, '500 14px "Segoe UI", Arial, sans-serif')
+      .forEach(function (line, i) {
+        text(ctx, line, rx, c.y + 148 + i * 20, '500 14px "Segoe UI", Arial, sans-serif', INK);
+      });
+    text(ctx, 'Objective: ' + next.objective, rx, c.y + 196,
+         '600 13.5px "Segoe UI", Arial, sans-serif', CYAN);
+    text(ctx, 'Reward ' + next.reward + ' coins · wind ' + next.windDir + '° at ' +
+         next.windKt + ' kt' + (next.storm ? ' · GUSTS' : ''),
+         rx, c.y + 218, '600 13px "Segoe UI", Arial, sans-serif', DIM);
     if (S.dailyBonus) {
       text(ctx, '★ Daily patrol bonus ready: +' + NSP.DAILY_BONUS + ' coins on takeoff',
-           c.x + 44, c.y + 206, '700 13.5px "Segoe UI", Arial, sans-serif', '#a8ffb0');
+           rx, c.y + 242, '700 13.5px "Segoe UI", Arial, sans-serif', '#a8ffb0');
     }
-    text(ctx, 'HANGAR — press 1 / 2 / 3 to buy', c.x + 44, c.y + 246,
+    text(ctx, 'WEATHER DESK', rx, c.y + 274, '800 12.5px "Segoe UI", Arial, sans-serif', AMBER);
+    NSP.forecastFor(next).forEach(function (fc, i) {
+      var fy = c.y + 296 + i * 21;
+      text(ctx, fc.slot, rx, fy, '800 11.5px "Consolas", monospace', CYAN);
+      text(ctx, fc.wind, rx + 44, fy, '700 11.5px "Consolas", monospace', INK);
+      text(ctx, fc.note, rx + 128, fy, '500 12px "Segoe UI", Arial, sans-serif', DIM);
+    });
+    text(ctx, 'PILOT LOGBOOK', rx, c.y + 386, '800 12.5px "Segoe UI", Arial, sans-serif', AMBER);
+    if (!S.logbook.length) {
+      text(ctx, 'No sorties logged yet. The sky is waiting.', rx, c.y + 410,
+           '500 12.5px "Segoe UI", Arial, sans-serif', DIM);
+    }
+    S.logbook.slice(0, 3).forEach(function (line, i) {
+      text(ctx, '•  ' + line, rx, c.y + 410 + i * 21,
+           '500 12px "Segoe UI", Arial, sans-serif', i === 0 ? INK : DIM);
+    });
+    var earned = NSP.medalsEarned(S);
+    text(ctx, 'MEDALS  ' + earned.length + ' / ' + NSP.MEDALS.length, rx, c.y + 488,
+         '800 12.5px "Segoe UI", Arial, sans-serif', AMBER);
+    text(ctx, earned.length ? earned.map(function (m) { return '★ ' + m.name; }).join('   ')
+                            : 'First medal: finish any sortie.',
+         rx, c.y + 510, '700 12px "Segoe UI", Arial, sans-serif', '#ffe9a8');
+
+    /* Bottom: hangar upgrades + controls. */
+    text(ctx, 'HANGAR — press 1 / 2 / 3 to buy', lx, c.y + 488,
          '800 14px "Segoe UI", Arial, sans-serif', AMBER);
     NSP.UPGRADES.forEach(function (up, i) {
-      var ux = c.x + 44 + i * 238, uy = c.y + 262;
+      var ux = lx + i * 158, uy = c.y + 502;
       ctx.fillStyle = 'rgba(255,255,255,0.07)';
-      ctx.beginPath(); ctx.roundRect(ux, uy, 222, 104, 12); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(ux, uy, 146, 74, 12); ctx.fill();
       ctx.strokeStyle = 'rgba(127,227,255,0.35)'; ctx.lineWidth = 1.3; ctx.stroke();
-      text(ctx, (i + 1) + ' · ' + up.name, ux + 14, uy + 28, '800 15px "Segoe UI", Arial, sans-serif', INK);
+      text(ctx, (i + 1) + ' · ' + up.name, ux + 12, uy + 24, '800 13px "Segoe UI", Arial, sans-serif', INK);
       text(ctx, up.key === 'paint' ? NSP.PAINTS[S.upgrades.paint % NSP.PAINTS.length].name
                                    : 'Level ' + S.upgrades[up.key],
-           ux + 14, uy + 52, '600 12.5px "Segoe UI", Arial, sans-serif', CYAN);
-      text(ctx, up.desc, ux + 14, uy + 72, '500 11.5px "Segoe UI", Arial, sans-serif', DIM);
-      text(ctx, NSP.upgradeCost(S, up.key) + ' coins', ux + 14, uy + 93,
-           '800 13px "Consolas", monospace', '#ffe9a8');
+           ux + 12, uy + 44, '600 11.5px "Segoe UI", Arial, sans-serif', CYAN);
+      text(ctx, NSP.upgradeCost(S, up.key) + ' coins', ux + 12, uy + 64,
+           '800 12.5px "Consolas", monospace', '#ffe9a8');
     });
-    text(ctx, 'ENTER — take off      WASD / arrows — pitch & roll      R / F — throttle',
-         W / 2, c.y + 412, '700 14px "Segoe UI", Arial, sans-serif', INK, 'center');
-    text(ctx, 'Space airbrake · G gear · T flaps · C camera · P pause',
-         W / 2, c.y + 440, '500 13px "Segoe UI", Arial, sans-serif', DIM, 'center');
-    text(ctx, 'Rank: ' + NSP.rankFor(S.doneCount).title + '   ·   Coins: ' + S.coins +
-         '   ·   Score: ' + S.score,
-         W / 2, c.y + 482, '700 14px "Segoe UI", Arial, sans-serif', CYAN, 'center');
+    text(ctx, 'ENTER — take off      WASD / arrows — pitch & roll      R / F — throttle      G gear · T flaps · C camera · P pause',
+         W / 2, c.y + c.h - 24, '700 13.5px "Segoe UI", Arial, sans-serif', INK, 'center');
   };
 
   NSP.drawDebrief = function (ctx, S) {
     var d = S.debrief;
-    var c = overlayCard(ctx, 820, 540);
+    var c = overlayCard(ctx, 880, 612);
     text(ctx, 'SORTIE DEBRIEF', W / 2, c.y + 50, '800 30px "Segoe UI", Arial, sans-serif', INK, 'center');
     text(ctx, S.sortie.name + '  ·  ' + NSP.rankFor(S.doneCount).title,
          W / 2, c.y + 80, '600 15px "Segoe UI", Arial, sans-serif', CYAN, 'center');
@@ -411,12 +517,31 @@
         ctx.fillRect(c.x + 262, ry + 11, c.w - 310, 1.2);
       }
     });
+    // Medal wall + career progress under the grade medallion.
+    var earned = NSP.medalsEarned(S);
+    text(ctx, 'MEDALS  ' + earned.length + ' / ' + NSP.MEDALS.length, gx, c.y + 348,
+         '800 12px Arial, sans-serif', AMBER, 'center');
+    earned.slice(0, 4).forEach(function (medal, i) {
+      text(ctx, '★ ' + medal.name, gx, c.y + 372 + i * 21,
+           '700 12px "Segoe UI", Arial, sans-serif', '#ffe9a8', 'center');
+    });
+    bar(ctx, c.x + 48, c.y + 472, 160, 10, S.doneCount / 8, AMBER);
+    text(ctx, 'Career ' + S.doneCount + ' / 8 sorties', gx, c.y + 502,
+         '600 11.5px "Segoe UI", Arial, sans-serif', CYAN, 'center');
     // Logbook.
-    text(ctx, 'PILOT LOGBOOK', c.x + 48, c.y + 404, '800 13px "Segoe UI", Arial, sans-serif', AMBER);
+    text(ctx, 'PILOT LOGBOOK', c.x + 262, c.y + 404, '800 13px "Segoe UI", Arial, sans-serif', AMBER);
     S.logbook.slice(0, 3).forEach(function (line, i) {
-      text(ctx, '•  ' + line, c.x + 48, c.y + 430 + i * 23,
+      text(ctx, '•  ' + line, c.x + 262, c.y + 430 + i * 23,
            '500 13px "Segoe UI", Arial, sans-serif', i === 0 ? INK : DIM);
     });
+    // Next sortie preview strip.
+    var nextIdx = Math.min(S.doneCount, NSP.SORTIES.length - 1);
+    var upcoming = NSP.SORTIES[nextIdx];
+    ctx.fillStyle = 'rgba(255,201,60,0.12)';
+    ctx.beginPath(); ctx.roundRect(c.x + 262, c.y + 508, c.w - 310, 44, 10); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,201,60,0.5)'; ctx.lineWidth = 1.2; ctx.stroke();
+    text(ctx, 'NEXT: ' + upcoming.name.toUpperCase() + '  ·  ' + upcoming.objective,
+         c.x + 280, c.y + 535, '700 13px "Segoe UI", Arial, sans-serif', '#fff3d0');
     text(ctx, 'ENTER — back to hangar for the next sortie',
          W / 2, c.y + c.h - 26, '700 14.5px "Segoe UI", Arial, sans-serif', '#ffe9a8', 'center');
   };

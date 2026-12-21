@@ -10,7 +10,7 @@
 //
 // Nusantara Sky Patrol entry: an archipelago flight game (eight sorties, rings,
 // landings, career ladder) written fresh for best-flight-game-20261220-1200.
-// Screenshots come from the game's own ?shot=cover|rings|cockpit|debrief modes.
+// Screenshots come from the game's own ?shot=cover|hangar|cockpit|debrief modes.
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts

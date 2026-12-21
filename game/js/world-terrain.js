@@ -8,7 +8,7 @@
   'use strict';
   var NSP = (window.NSP = window.NSP || {});
 
-  var W = 1280, H = 720, FOCAL = 660;
+  var W = 1280, H = 800, FOCAL = 660;
 
   /* Deterministic pseudo-random from an integer seed, so scenery (trees,
      glitter, clouds) is identical on every load and in screenshots. */
@@ -77,7 +77,7 @@
     return {
       x: plane.x, y: plane.y, alt: plane.alt,
       sin: Math.sin(rad), cos: Math.cos(rad),
-      horizon: 292 + plane.pitch * 5.2,
+      horizon: 326 + plane.pitch * 5.2,
       roll: (plane.bank * Math.PI) / 180
     };
   }

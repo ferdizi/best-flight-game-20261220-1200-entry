@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var NSP = window.NSP;
-  var W = 1280, H = 720;
+  var W = 1280, H = 800;
 
   var PAINTS = [
     { name: 'Patrol White', body: '#f4f7f9', shade: '#c9d6de', stripe: '#e8452c', accent: '#14506e', wing: '#e8eef2' },
@@ -26,7 +26,7 @@
     var paint = PAINTS[S.upgrades.paint % PAINTS.length];
     var bob = Math.sin(S.t * 1.7) * 3;
     var cx = W / 2 + p.bank * 1.1;
-    var cy = 512 + bob - p.pitch * 2.2;
+    var cy = 556 + bob - p.pitch * 2.2;
     var bankRad = (p.bank * Math.PI) / 180;
 
     ctx.save();
@@ -398,6 +398,48 @@
     ctx.fillStyle = '#ffc93c';
     ctx.fillText('NSP', 0, 9);
     ctx.restore();
+
+    // Lower panel: landing checklist, radio stack, breaker row.
+    ctx.fillStyle = '#f3ead2';
+    rr(ctx, 420, 700, 196, 82, 6); ctx.fill();
+    ctx.fillStyle = '#5a4a22';
+    ctx.font = '800 11px Arial, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('LANDING CHECK', 434, 720);
+    ctx.font = '600 11.5px Arial, sans-serif';
+    var checks = [
+      ['Gear', p.gear > 0.95], ['Flaps ' + p.flaps, p.flaps > 0],
+      ['PAPI in sight', S.allRingsDone || S.ringIdx >= 3]
+    ];
+    checks.forEach(function (item, i) {
+      var cy2 = 738 + i * 16;
+      ctx.strokeStyle = item[1] ? '#2e7d32' : '#9a8a5a'; ctx.lineWidth = 1.6;
+      ctx.strokeRect(434, cy2 - 10, 11, 11);
+      if (item[1]) {
+        ctx.beginPath();
+        ctx.moveTo(436, cy2 - 4); ctx.lineTo(439, cy2 - 1); ctx.lineTo(444, cy2 - 9);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#4a3d1e';
+      ctx.fillText(item[0], 452, cy2);
+    });
+    ctx.fillStyle = '#0d141d';
+    rr(ctx, 648, 700, 210, 82, 8); ctx.fill();
+    ctx.strokeStyle = 'rgba(130,180,220,0.35)'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.font = '800 10.5px Arial, sans-serif';
+    ctx.fillStyle = '#7fe3ff';
+    ctx.fillText('RADIO STACK', 664, 720);
+    ctx.font = '800 15px "Consolas", monospace';
+    ctx.fillStyle = '#a8ffb0';
+    ctx.fillText('118.10  TOWER', 664, 744);
+    ctx.fillStyle = '#ffc93c';
+    ctx.fillText('121.50  GUARD', 664, 768);
+    for (var b = 0; b < 8; b++) {
+      ctx.fillStyle = b === 5 ? '#e8452c' : '#2c3a4a';
+      ctx.beginPath(); ctx.arc(884 + b * 17, 760, 5, 0, 7); ctx.fill();
+    }
+    ctx.font = '700 9.5px Arial, sans-serif';
+    ctx.fillStyle = 'rgba(190,218,238,0.7)';
+    ctx.fillText('BREAKERS', 884, 738);
 
     // Compass card on the glareshield.
     ctx.fillStyle = '#10161f';

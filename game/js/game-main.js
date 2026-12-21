@@ -160,7 +160,7 @@
   });
 
   /* ---------------- deterministic screenshot scenes ----------------
-     ?shot=cover|rings|cockpit|debrief&seed=1 renders a frozen, fully
+     ?shot=cover|hangar|cockpit|debrief&seed=1 renders a frozen, fully
      populated scene from the real game code (no separate mock art). */
   function applyShot(shot) {
     S.frozen = true;
@@ -190,6 +190,19 @@
         'Tower: Sky Patrol 1, ring one is lit ahead.',
         'Tower: wind 090 at 6, runway 36 in use.',
         'Ops: volcano smoke drifting east today.'
+      ];
+    } else if (shot === 'hangar') {
+      setupSortie(3, true); // rescue beacon is next on the board
+      S.mode = 'hangar'; S.cam = 'chase'; S.sky = 'day';
+      S.dailyBonus = true;
+      S.plane = NSP.newPlane({ x: 140, y: -1680, alt: 352, hdg: 2, spd: 124 });
+      S.plane.bank = -8; S.plane.throttle = 0.6; S.plane.vs = 320;
+      S.plane.fuel = 88; S.plane.hull = 97;
+      S.sortieTime = 0;
+      S.radio = [
+        'Tower: hangar doors open, Sky Patrol 1.',
+        'Ops: rescue beacon sortie is next up.',
+        'Tower: wind light, sea breeze building.'
       ];
     } else if (shot === 'rings') {
       setupSortie(4, true); // storm slalom
@@ -221,7 +234,7 @@
       S.radio = [
         'Tower: Sky Patrol 1, cleared to land 36.',
         'Tower: PAPI two white two red, on glide.',
-        'Ops: lighthouse beam sweeping the bay.'
+        'Ops: lighthouse beam on the bay.'
       ];
     } else if (shot === 'debrief') {
       setupSortie(2, true);
